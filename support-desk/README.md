@@ -12,27 +12,54 @@ It has no database of its own: people, companies, conversations and usage all co
 
 ## Quick start
 
-You need Node 22 or later and an aramb builder key.
+You need Node 22 or later and an aramb account.
+
+**1. Get the code.**
 
 ```sh
 git clone https://github.com/aramb-ai/aramb-sdk-samples.git
 cd aramb-sdk-samples/support-desk
 npm ci
 cp .env.example .env.local     # .env.local is ignored by git
-# edit .env.local: ARAMB_KEY, AUTH_SECRET (`npx auth secret`), and either Google
-# (AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET) or ALLOW_DEV_LOGIN=1 for local work
+```
+
+**2. Create a builder key** in the aramb console.
+
+1. Sign in at [console.aramb.ai](https://console.aramb.ai/login) and switch to the workspace the two agents should live
+   in. A key belongs to the workspace it was made in and works only there.
+2. Open **API keys** ([console.aramb.ai/app/keys](https://console.aramb.ai/app/keys)). Only admins of the workspace can
+   manage keys; if you aren't one, ask an admin or the owner for a key.
+3. Click **New key**, give it a name, click **Create**, and copy the key. It is shown only once; if you lose it, revoke it
+   and create another.
+
+**3. Fill in `.env.local`.**
+
+- `ARAMB_KEY`: the builder key. (The console suggests the name `ARAMB_API_KEY`; this app reads `ARAMB_KEY`.)
+- `AUTH_SECRET`: a random string. This prints one:
+
+  ```sh
+  node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+  ```
+
+- A way to sign in. For local work set `ALLOW_DEV_LOGIN=1`; for Google set `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
+- `ADMIN_EMAILS=ada@acme.test`, to try the company dashboard with the dev login.
+
+**4. Create the agents and start the app.**
+
+```sh
 npm run setup                  # creates and publishes the two agents, writes their ids to .env.local
 npm run dev                    # http://localhost:3000
 ```
 
-To try the admin dashboard locally, set `ALLOW_DEV_LOGIN=1` and `ADMIN_EMAILS=ada@acme.test`, then sign in as
-`ada@acme.test` and, in another browser, as `bob@acme.test`.
+**5. Try it.** Open http://localhost:3000, sign in as `ada@acme.test` and chat with an agent. **Company dashboard** on the
+home page opens `/admin`. To see a second person there, sign in as `bob@acme.test` in another browser. Someone who isn't
+in `ADMIN_EMAILS` sees the link too, but the page tells them it is for company admins.
 
 ## Configuration
 
 | Variable | Meaning |
 |---|---|
-| `ARAMB_KEY` | Your builder key. Read only on the server; never sent to the browser. |
+| `ARAMB_KEY` | Your builder key ([where to create one](#quick-start)). Read only on the server; never sent to the browser. |
 | `ARAMB_BASE_URL` | The aramb gateway. Default `https://api.aramb.ai/gw`. |
 | `AUTH_SECRET` | Secret that signs the login cookie (Auth.js). |
 | `AUTH_TRUST_HOST` / `AUTH_URL` | Needed by Auth.js for `next start` outside Vercel: `AUTH_TRUST_HOST=true` behind a proxy you trust, or `AUTH_URL` set to the app's public URL. |
@@ -70,6 +97,9 @@ their domain. They see and remove only people in that group; any other person is
 admin page) pages through `groups.list` to find the company. That is fine for a sample with a few companies; with
 many, keep a domain → group id map in your own store or cache it.
 
+Agent replies are markdown, rendered by `react-markdown` in `components/Message.tsx`. Raw HTML in a reply is shown as
+text, unsafe link targets such as `javascript:` are dropped, and images are shown as their alt text.
+
 Every SDK error is shown as a plain message with its request id (quote it when you ask for help). The full list is in
 `lib/errors.ts`.
 
@@ -95,7 +125,7 @@ then appears from history on reload.
 
 ```
 app/          pages and API routes (Next.js App Router)
-components/   client components (chat, remove button, error notice)
+components/   UI components (chat, message, remove button, error notice)
 lib/          server logic: SDK client, sign-in, admin scope, usage, chat relay, error messages
 scripts/      setup.ts
 tests/        unit tests and the bundle scan

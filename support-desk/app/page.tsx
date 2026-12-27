@@ -21,11 +21,10 @@ export default async function Home() {
           </li>
         ))}
       </ul>
-      {admin ? (
-        <p>
-          <Link href="/admin">Company dashboard</Link>
-        </p>
-      ) : null}
+      <p>
+        <Link href="/admin">Company dashboard</Link>
+        {admin ? null : <span className="muted"> (company admins only)</span>}
+      </p>
       <form
         action={async () => {
           'use server';
