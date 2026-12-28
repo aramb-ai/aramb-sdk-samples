@@ -65,6 +65,9 @@ td {
 .message.assistant > :last-child {
   margin-bottom: 0;
 }
+.message .plain {
+  white-space: pre-wrap;
+}
 .message pre {
   overflow-x: auto;
 }

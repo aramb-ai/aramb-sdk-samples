@@ -32,7 +32,8 @@ cp .env.example .env.local     # .env.local is ignored by git
 3. Click **New key**, give it a name, click **Create**, and copy the key. It is shown only once; if you lose it, revoke it
    and create another.
 
-**3. Fill in `.env.local`.**
+**3. Fill in `.env.local`.** If you already have one from an earlier version, delete the empty `AUTH_TRUST_HOST=` line:
+it breaks sign-in.
 
 - `ARAMB_KEY`: the builder key. (The console suggests the name `ARAMB_API_KEY`; this app reads `ARAMB_KEY`.)
 - `AUTH_SECRET`: a random string. This prints one:
@@ -98,7 +99,9 @@ admin page) pages through `groups.list` to find the company. That is fine for a 
 many, keep a domain → group id map in your own store or cache it.
 
 Agent replies are markdown, rendered by `react-markdown` in `components/Message.tsx`. Raw HTML in a reply is shown as
-text, unsafe link targets such as `javascript:` are dropped, and images are shown as their alt text.
+text, a link with an unsafe target such as `javascript:` is shown as its text, and images are shown as their alt text.
+Footnotes are not supported. A reply that is very long or very deeply nested (`lib/reply-limits.ts`), or that fails to
+format, is shown as plain text.
 
 Every SDK error is shown as a plain message with its request id (quote it when you ask for help). The full list is in
 `lib/errors.ts`.

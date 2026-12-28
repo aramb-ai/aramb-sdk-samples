@@ -34,10 +34,10 @@ describe('Message', () => {
     '[click](data:text/html,<script>alert(1)</script>)',
     '[click][ref]\n\n[ref]: javascript:alert(1)',
     '<javascript:alert(1)>',
-  ])('drops an unsafe link target: %s', (markdown) => {
+  ])('shows a link with an unsafe target as plain text: %s', (markdown) => {
     const html = reply(markdown);
-    expect(html).toContain('<a ');
-    expect(html).not.toMatch(/href="[^"]+"/);
+    expect(html).toMatch(/<p>(click|javascript:alert\(1\))<\/p>/);
+    expect(html).not.toContain('<a');
   });
 
   it('opens links in a new tab, so a reply still streaming is not cut off', () => {
@@ -52,6 +52,24 @@ describe('Message', () => {
 
   it('renders a table', () => {
     expect(reply('| Plan | Price |\n|---|---|\n| Team | 10 |')).toContain('<td>Team</td>');
+  });
+
+  it('keeps single line breaks, in text, lists and raw HTML', () => {
+    expect(reply('Line one\nline two')).toMatch(/Line one<br\/>\s*line two/);
+    expect(reply('- first\n  second')).toMatch(/<li>first<br\/>\s*second<\/li>/);
+    expect(reply('<div>\nfoo\n</div>')).toMatch(/&lt;div&gt;<br\/>\s*foo<br\/>/);
+  });
+
+  it('leaves footnotes as text', () => {
+    const html = reply('Paid yearly[^1].\n\n[^1]: Except the free plan.');
+    expect(html).toContain('Paid yearly[^1].');
+    expect(html).toContain('[^1]: Except the free plan.');
+    expect(html).not.toMatch(/<(a|sup|section)\b/);
+  });
+
+  it('shows a reply that is too nested to format as plain text', () => {
+    const nested = '- '.repeat(2000) + 'x';
+    expect(reply(nested)).toBe(`<div class="message assistant"><div class="plain">${nested}</div></div>`);
   });
 
   it('shows what the person typed as it is', () => {
