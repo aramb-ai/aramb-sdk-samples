@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ErrorNotice } from './ErrorNotice';
+import { Message } from './Message';
 import type { ClientError } from '@/lib/errors';
 import { readSse } from '@/lib/sse-client';
 
@@ -139,11 +140,9 @@ export function Chat({ agent, storageKey }: { agent: string; storageKey: string 
   return (
     <>
       <div className="messages">
-        {info?.greeting && lines.length === 0 ? <div className="message">{info.greeting}</div> : null}
+        {info?.greeting && lines.length === 0 ? <Message role="assistant" text={info.greeting} /> : null}
         {lines.map((line, i) => (
-          <div key={i} className={`message ${line.role}`}>
-            {line.text || (busy && i === lines.length - 1 ? '…' : '')}
-          </div>
+          <Message key={i} role={line.role} text={line.text || (busy && i === lines.length - 1 ? '…' : '')} />
         ))}
       </div>
       {error ? <ErrorNotice error={error} /> : null}

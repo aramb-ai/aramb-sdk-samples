@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { devLoginEnabled, requireEnv } from '../lib/env';
 
@@ -24,5 +25,11 @@ describe('requireEnv', () => {
 
   it('returns a set variable', () => {
     expect(requireEnv({ SUPPORT_AGENT_ID: 'agent-1' }, 'SUPPORT_AGENT_ID')).toBe('agent-1');
+  });
+});
+
+describe('.env.example', () => {
+  it('does not set AUTH_TRUST_HOST: Auth.js reads an empty value as "no", which breaks sign-in under `next dev`', () => {
+    expect(fs.readFileSync(new URL('../.env.example', import.meta.url), 'utf8')).not.toMatch(/^AUTH_TRUST_HOST=/m);
   });
 });

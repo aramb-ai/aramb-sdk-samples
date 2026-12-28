@@ -54,6 +54,22 @@ td {
   border-radius: 8px;
   background: #fff;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.message.assistant {
+  white-space: normal;
+}
+.message.assistant > :first-child {
+  margin-top: 0;
+}
+.message.assistant > :last-child {
+  margin-bottom: 0;
+}
+.message .plain {
+  white-space: pre-wrap;
+}
+.message pre {
+  overflow-x: auto;
 }
 .message.user {
   align-self: flex-end;
